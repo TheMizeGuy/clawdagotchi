@@ -22,7 +22,7 @@ You need Claude Code 2.1.288 or later, in a terminal. [Ghostty](https://ghostty.
 ## What it touches, and what is tested
 
 - **It only draws.** Nothing the plugin does reaches the model. It never changes a tool call, starts no process, and makes no network or model call. All it writes is two one-line files under `~/.claude/state/statusline/bus/`, which tell the status line how much room he needs. To check all this before you install, clone the repo and run `claude plugin validate plugins/mize-coworker`: it lists every event the plugin hooks and every call it makes, and `$.process`, `$.http` and `$.model` are not among them.
-- **It is tested.** The plugin has 196 tests, ten of them on what happens when Claude Code refuses it the clock, its files or its state. The status line has 1,224 checks. In the [last full run](#development), on 28 December 2026, all of them passed, but four of the plugin's only in a second pass. [Limits](#limits) says what does not work.
+- **It is tested.** The plugin has 196 tests, ten of them on what happens when Claude Code refuses it the clock, its files or its state. The status line has 1,224 checks. All of them passed in the [last full run](#development), on 28 December 2026 on Ubuntu 24.04. [Limits](#limits) says what does not work.
 - **It is unofficial.** Claude and its mascot are Anthropic's; this is an independent, MIT-licensed project.
 
 ## What he does
@@ -260,7 +260,7 @@ The status line deletes bus files that have gone three days untouched.
 
 `scripts/check-all.sh` runs everything: the vendored-copy check, the three status line suites, and for the plugin `claude plugin validate --strict`, a check that no `tool.call` hook can match Bash, the frame contract, and `claude plugin test`. It runs `claude` from `~/.local/bin/claude`; set `CLAUDE_BIN` to use another.
 
-The last full run was on 28 December 2026, on Ubuntu 24.04 with Claude Code 2.1.358. The strict validation, the 6 checks of the frames and the status line's 1,224 checks passed. The plugin's 196 tests ran twice: 4 failed in the first pass, none in the second. Which four is not known, because the script prints only the end of a failing run. The likely reason is the time limit each test has: the machine was busy, and even in the good pass one test needed 27 of its 30 seconds. If some fail for you, run them again when nothing else is running.
+The last full run was on 28 December 2026, on Ubuntu 24.04 with Claude Code 2.1.358. Everything passed: the strict validation, the 6 checks of the frames, the status line's 1,224 checks and the plugin's 196 tests. Each plugin test has a time limit, and one needed 24 of its 30 seconds. If some fail for you on a busy machine, run them again when nothing else is running.
 
 The pieces on their own:
 

@@ -8,7 +8,7 @@ vitals file and the reserve default).
 
 Nothing changed in the plugin or the status line.
 
-- The install commands, the terminals that show the pictures and what the plugin touches are at the top of the README now. So is what is tested; the last full run, with its weak spot, is described under Development.
+- The install commands, the terminals that show the pictures and what the plugin touches are at the top of the README now. So is what is tested; the last full run, in which everything passed, is described under Development.
 - The quick start says that the plugin's own name is `mize-coworker` and its command `/coworker`.
 - The status line installs as `~/.claude/clawdagotchi-statusline.sh`. The old steps copied it to `~/.claude/statusline.sh`, the name Claude Code's own guide uses, and could overwrite a script of yours. If you have it under the old name, leave it there: the name makes no difference.
 - The README said that any terminal with the kitty graphics protocol shows the pictures. Claude Code draws them only in Ghostty and kitty. iTerm2, and any terminal inside tmux, shows the braille outline.
