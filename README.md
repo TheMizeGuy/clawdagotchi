@@ -4,17 +4,32 @@ A tiny pixel-art Claude who keeps you company in Claude Code, and the status lin
 
 ![Claude Code's footer after a turn: the prompt, a row of rounded chips (the model, a context gauge at 5%, the 5h and 7d usage windows, the repo and its branch), the auto mode row under it, and the orange pixel-art Claude standing at the right end of both rows.](docs/media/hero.png)
 
-clawdagotchi is a Claude Code plugin, `mize-coworker`, that draws the Claude Code mascot in your terminal as a small orange coworker, 8 cells wide and 2 rows tall, in 132 frames of cel-shaded pixel art. He lives at the right end of the status line. While a turn runs he moves up beside the spinner and acts out what the session is doing. Between turns he breathes, blinks, wanders a few cells and, if you leave him long enough, naps. While agents or a workflow run in the background he minds them, with a short skit every few seconds. He keeps an eye on the session too: he sweats when the context window fills up, and once the prompt cache goes cold he sleeps under a layer of frost.
+clawdagotchi is a Claude Code plugin that draws the Claude Code mascot in your terminal as a small orange coworker, 8 cells wide and 2 rows tall, in 132 frames of cel-shaded pixel art. He lives at the right end of the status line. While a turn runs he moves up beside the spinner and acts out what the session is doing. Between turns he breathes, blinks, wanders a few cells and, if you leave him long enough, naps. While agents or a workflow run in the background he minds them, with a short skit every few seconds.
 
-The repo also has the status line he sits on: one row of rounded chips with a gradient context gauge, the prompt cache, your usage windows and their pace, and the git branch. It holds his cells free at the right end of the row.
+The repo also has the status line he sits on: one row of rounded chips with a gradient context gauge, the prompt cache, your usage windows and their pace, and the git branch. With it he keeps an eye on the session too: he sweats when the context window fills up, and once the prompt cache goes cold he sleeps under a layer of frost.
 
-The plugin only draws. Nothing it does reaches the model, and it never changes a tool call.
+## Quick start
+
+```sh
+claude plugin marketplace add TheMizeGuy/clawdagotchi
+claude plugin install mize-coworker@clawdagotchi
+```
+
+Then start Claude Code and type `/coworker demo`: he runs through everything he can do, in about two minutes.
+
+You need Claude Code 2.1.288 or later, in a terminal. [Ghostty](https://ghostty.org) and [kitty](https://sw.kovidgoyal.net/kitty/) show the pictures; any other terminal, and tmux, shows a small braille outline of him instead. The status line is a second, optional step: see [Install](#install).
+
+## What it touches, and what is tested
+
+- **It only draws.** Nothing the plugin does reaches the model. It never changes a tool call, starts no process, and makes no network or model call. All it writes is two one-line files under `~/.claude/state/statusline/bus/`, which tell the status line how much room he needs. To check all this before you install, clone the repo and run `claude plugin validate plugins/mize-coworker`: it lists every event the plugin hooks and every call it makes, and `$.process`, `$.http` and `$.model` are not among them.
+- **It is tested.** The plugin has 196 tests, ten of them on what happens when Claude Code refuses it the clock, its files or its state. The status line has 1,224 checks. In the [last full run](#development), on 28 December 2026, all of them passed, but four of the plugin's only in a second pass. [Limits](#limits) says what does not work.
+- **It is unofficial.** Claude and its mascot are Anthropic's; this is an independent, MIT-licensed project.
+
+## What he does
 
 [![Twenty-four labeled loops playing at once: Thinking, Writing, Reading, Searching, Searching the web, Browsing, Editing, Running, Delegating, Asking you, Loading a skill, Calling an MCP server, Working, idle, hop, wave, cheer, yawn, coffee, sweat, hourglass, October, asleep and cold cache.](docs/media/loops.gif)](docs/media/loops-still.png)
 
 *Every loop at the speed he plays it, except the two sleeps, which run three times faster here. Click for a still; [loops-sheet.png](docs/media/loops-sheet.png) lays out every loop frame by frame.*
-
-## What he does
 
 ### Beside the spinner
 
@@ -79,7 +94,7 @@ A shell running in the background is not an agent: he idles as usual, with a gla
 
 ### Reacting to the session
 
-The status line measures the session on every refresh and leaves the numbers in a small `.vitals` file, which Claude reads while idle, at most once every ten seconds.
+This part needs the status line below. It measures the session on every refresh and leaves the numbers in a small `.vitals` file, which Claude reads while idle, at most once every ten seconds.
 
 - From 80% context he sweats and glances at the gauge.
 - While a usage window is over pace or spent, he holds an hourglass, its sand running.
@@ -100,7 +115,7 @@ Type `/coworker demo` at the prompt and he runs through every scene, every move 
 `statusline/statusline.sh` draws one row and never wraps. In Ghostty each group is a rounded chip; in other terminals the groups sit flat between `│` rails. Set `STATUSLINE_STYLE` to `chips` or `flat` to force either look. From left to right:
 
 - an orange `✻` and the model, plus only what is unusual: an effort other than `xhigh` (set `STATUSLINE_EFFORT_DEFAULT` to yours, or to nothing to always show it), fast mode, thinking off
-- the context gauge: ten `▬` cells filling with a gradient, blue to lavender to mauve, warming to yellow, peach and red as the window fills, the last cell blended by how full it is; then the percent, and the window size only when it is not 1M
+- the context gauge: ten `▬` cells filling with a gradient, blue to lavender to mauve, warming to yellow, peach and red as the window fills, the last cell blended by how full it is; then the percent, and the window size only when it is not 1M (the picture at the top is older and still shows it)
 - the prompt cache: minutes until it goes cold, or `cold` with what the next prompt re-caches
 - the 5-hour and 7-day usage windows, with `↗` when one is on pace to run dry before it resets, and countdowns to the resets
 - the other account's numbers, when you use a second account
@@ -126,23 +141,15 @@ If something on your machine rotates Claude Code over several accounts, one acco
 
 *`SAMPLES=fleet bash statusline/samples.sh` in Ghostty.*
 
-- the model class the agent runs on (`fable` in the status line's mauve, the rest quiet)
-- its name, one column as wide as the longest
-- what a running agent is doing, or how a finished one ended: `done`, `failed` in red, `stopped`
-- a trace of its last few five-second steps of token count: a flat line is an agent that has produced nothing for that long
-- its age and its running token count
-
-Nothing moves between refreshes: the layout follows the names and the width, never the labels, and the age and token columns keep their width. As the panel narrows the trace gives way to the labels, then the label column goes, and names are cut last. One `jq` run per refresh; if it fails, Claude Code draws its own rows.
-
 ## Install
 
 You need:
 
 - Claude Code 2.1.288 or later, for function-hook plugins and the `Image` element
-- Ghostty, or another terminal that speaks the kitty graphics protocol, for the pictures (anywhere else he is drawn in braille)
+- Ghostty, or kitty 0.28 or later, for the pictures. Claude Code draws a picture from a file only in these two; anywhere else, iTerm2 and tmux included, he is drawn in braille
 - `jq` and bash 3.2 or later, for the status line
 
-It has been tested on macOS.
+It was built on macOS. On Ubuntu 24.04 the commands below install it and the status line passes all its checks; how he looks in a terminal there has not been checked.
 
 ### The plugin
 
@@ -151,30 +158,38 @@ claude plugin marketplace add TheMizeGuy/clawdagotchi
 claude plugin install mize-coworker@clawdagotchi
 ```
 
-Then run `/reload-plugins` in an open session, or restart Claude Code.
+The second command ends by saying that 9 options are not set yet. You can leave them: all of them are on by default ([Options](#options)). Then run `/reload-plugins` in an open session, or restart Claude Code.
 
 ### The status line
 
-Claude works with any status line, or none. Only this one keeps his cells free, though: next to another status line that fills the width, Claude Code may wrap him onto a row of his own. To install it:
+Claude works with any status line, or none. Only this one keeps his cells free, though: next to another status line that fills the width, Claude Code may wrap him onto a row of his own. And only this one tells him how the session is doing: without it he never sweats, never holds the hourglass and never frosts over.
+
+Copy the script under a name of its own, so that it cannot overwrite a `~/.claude/statusline.sh` of yours:
 
 ```sh
 git clone https://github.com/TheMizeGuy/clawdagotchi.git
-cp clawdagotchi/statusline/statusline.sh ~/.claude/statusline.sh
-chmod +x ~/.claude/statusline.sh
+cp clawdagotchi/statusline/statusline.sh ~/.claude/clawdagotchi-statusline.sh
+chmod +x ~/.claude/clawdagotchi-statusline.sh
 ```
 
-Then point Claude Code at it in `~/.claude/settings.json` (this replaces any status line you already have):
+Then point Claude Code at it in `~/.claude/settings.json`. Claude Code runs one status line, so if there is a `statusLine` entry already, keep a copy of it before you replace it:
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude/statusline.sh",
+    "command": "~/.claude/clawdagotchi-statusline.sh",
     "padding": 0,
     "refreshInterval": 10
   }
 }
 ```
+
+### Update and remove
+
+To update the plugin, run `claude plugin update mize-coworker@clawdagotchi`. To update the status line, run `git pull` in the clone and copy the script again.
+
+To remove the plugin, run `claude plugin marketplace remove clawdagotchi`, which uninstalls it too. To remove the status line, delete its `statusLine` entry and the script. What is left are small state files in `~/.claude/state/statusline/` and the file `~/.claude/state/usage-cache.tsv`.
 
 ## Options
 
@@ -211,7 +226,7 @@ The plugin is a set of function hooks, a "mod" in Claude Code's terms, drawing i
 - **`Spinner`**, the main session's spinner. The hook rewrites the word and, while a turn runs, draws Claude's scene with the engine's own spinner drawing placed beside it, so the whole line, elapsed time and token count included, stays intact to his right.
 - **`AbovePrompt`**, the band above the prompt, for the demo.
 
-Where the terminal speaks the kitty graphics protocol, each frame is a PNG; anywhere else, the engine draws the frame's braille `alt` text in its place. What Claude acts out comes from the turn events and the classic tool events (PreToolUse, PostToolUse, PostToolUseFailure, PermissionRequest and PermissionDenied), which fire for the main session and its agents alike. Whether agents are still at work comes from the stop hooks' list of background tasks, read by task type alone. There is no `tool.call` hook (rule 7a in `docs/BUILD-SPEC.md` says why), and no tool call is ever touched.
+In Ghostty and kitty each frame is a PNG; anywhere else, the engine draws the frame's braille `alt` text in its place. What Claude acts out comes from the turn events and the classic tool events (PreToolUse, PostToolUse, PostToolUseFailure, PermissionRequest and PermissionDenied), which fire for the main session and its agents alike. Whether agents are still at work comes from the stop hooks' list of background tasks, read by task type alone. There is no `tool.call` hook (rule 7a in `docs/BUILD-SPEC.md` says why), and no tool call is ever touched.
 
 ### The status bus
 
@@ -245,6 +260,8 @@ The status line deletes bus files that have gone three days untouched.
 
 `scripts/check-all.sh` runs everything: the vendored-copy check, the three status line suites, and for the plugin `claude plugin validate --strict`, a check that no `tool.call` hook can match Bash, the frame contract, and `claude plugin test`. It runs `claude` from `~/.local/bin/claude`; set `CLAUDE_BIN` to use another.
 
+The last full run was on 28 December 2026, on Ubuntu 24.04 with Claude Code 2.1.358. The strict validation, the 6 checks of the frames and the status line's 1,224 checks passed. The plugin's 196 tests ran twice: 4 failed in the first pass, none in the second. Which four is not known, because the script prints only the end of a failing run. The likely reason is the time limit each test has: the machine was busy, and even in the good pass one test needed 27 of its 30 seconds. If some fail for you, run them again when nothing else is running.
+
 The pieces on their own:
 
 | Command | What it does |
@@ -263,10 +280,10 @@ Edit `shared/statusline-bus.ts`, never its vendored copy. `tui-capture.py` sees 
 
 ## Limits
 
-- A terminal without the kitty graphics protocol (Terminal.app, VS Code's terminal) shows each frame's braille `alt`, dim, in one of twelve poses, so the props do not show. Set `picture` to false there for orange braille.
+- Any terminal but Ghostty and kitty (iTerm2, Terminal.app, VS Code's terminal), and any terminal inside tmux, shows each frame's braille `alt`, dim, in one of twelve poses, so the props do not show. Set `picture` to false there for orange braille. [Claude Code's page on pictures](https://code.claude.com/docs/en/plugins/mods/gallery#image-and-client) has the details.
 - The two-row picture spans the permission-mode row under the status line, which Claude Code 2.1.288 leaves empty at its right end. If a later version fills that space, set `big` to false.
 - The status line is tuned for Catppuccin Mocha on a dark background.
-- Nothing is drawn under `claude -p` or the SDK.
+- He is drawn only in a terminal: not in the desktop app, the VS Code extension's panel, `claude -p` or the SDK.
 
 ## Credits and license
 
