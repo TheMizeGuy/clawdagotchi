@@ -15,7 +15,7 @@ claude plugin marketplace add TheMizeGuy/clawdagotchi
 claude plugin install mize-coworker@clawdagotchi
 ```
 
-Then start Claude Code and type `/coworker demo`: he runs through everything he can do, in about two minutes.
+The plugin's own name is `mize-coworker`, and its command is `/coworker`. Now start Claude Code and type `/coworker demo`: he runs through everything he can do, in about two minutes.
 
 You need Claude Code 2.1.288 or later, in a terminal. [Ghostty](https://ghostty.org) and [kitty](https://sw.kovidgoyal.net/kitty/) show the pictures; any other terminal, and tmux, shows a small braille outline of him instead. The status line is a second, optional step: see [Install](#install).
 
