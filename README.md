@@ -118,28 +118,19 @@ Type `/coworker demo` at the prompt and he runs through every scene, every move 
 - the context gauge: ten `▬` cells filling with a gradient, blue to lavender to mauve, warming to yellow, peach and red as the window fills, the last cell blended by how full it is; then the percent, and the window size only when it is not 1M (the picture at the top is older and still shows it)
 - the prompt cache: minutes until it goes cold, or `cold` with what the next prompt re-caches
 - the 5-hour and 7-day usage windows, with `↗` when one is on pace to run dry before it resets, and countdowns to the resets
-- the other account's numbers, when you use a second account
 - the repo (a link to its page), the branch glyph and the branch (a link to the open pull request), with dirty, ahead and behind counts; outside git the path and the session's name
 - segments other plugins publish on the status bus, warnings in yellow and failures in red
 - the session's cost
 
 A group whose worst number is over its limit sits on a peach ground, a spent one on red, so trouble shows out of the corner of your eye. Countdowns keep their width for the hour (`2h09m`, `09m`), so the row does not shift sideways every minute.
 
-As the terminal narrows, pieces drop in a fixed order. The context gauge and the countdown to the 5-hour reset outlast every other detail: the cost, the session's name, the week's countdown, the other account, the dirty counts and the `✻` all go first, and in a row too short for both the gauge goes and the countdown stays. The colors are Catppuccin Mocha.
+As the terminal narrows, pieces drop in a fixed order. The context gauge and the countdown to the 5-hour reset outlast every other detail: the cost, the session's name, the week's countdown, the dirty counts and the `✻` all go first, and in a row too short for both the gauge goes and the countdown stays. The colors are Catppuccin Mocha.
 
 The line does two jobs for Claude. From a session's very first render it keeps his cells free at the right end of the row (the `.reserve` and `.reserve-default` files), and it writes the `.vitals` file he reacts to.
 
 ![The status line gallery from statusline/samples.sh in the chip look, at 95 and 150 columns: a calm row, usage windows over pace, a context at 87% with the cache cold on a red ground, a 5h window at 92% on a peach ground, a bus warning and a failure, a long branch. Each row is followed by dots marking the cells kept free for Claude.](docs/media/statusbar.png)
 
 *`statusline/samples.sh` in Ghostty: the chip look at 95 and 150 columns. The dots are Claude's cells, which the line must not reach. Run it yourself to see the flat look and the gauge from 1% to 100% as well.*
-
-### Several accounts
-
-If something on your machine rotates Claude Code over several accounts, one account's windows are half the picture, and the numbers Claude Code hands a status line are those of a session's last response: after a switch an idle tab still shows the account the machine left, and a prompt cache that is in fact cold on the new one. The line can follow the machine instead. Write a small helper (`~/.claude/statusline-fleet.sh`, or point `STATUSLINE_FLEET_CMD` at it) that prints your accounts in the format the script's header documents under "the account fleet"; the line runs it in the background at most every two minutes and then shows the account's name, its week, a model bucket if you report one, and how many other accounts still have room. A tab the switch left behind shows the new account's numbers and `cache cold`. Without a helper none of this exists and the row is the one above.
-
-![The status line with a fleet of accounts: a calm row with the account, its week, the model bucket and four accounts left; a tab the machine just switched under, with a cold cache; and the bucket at its cap with one account left, on a peach ground.](docs/media/fleet.png)
-
-*`SAMPLES=fleet bash statusline/samples.sh` in Ghostty.*
 
 ## Install
 
@@ -270,7 +261,7 @@ The pieces on their own:
 | `python3 -m unittest discover -s plugins/mize-coworker/tests -p 'test_*.py'` | checks the frame contract (standard library only) |
 | `bash statusline/tests/test-statusline.sh` | runs the status line's 730 rendering checks, under the first `bash` on your PATH and under `/bin/bash` |
 | `bash statusline/tests/test-statusline-usage-cache.sh` | runs the 64 checks of the shared usage cache |
-| `bash statusline/tests/test-statusline-fleet.sh` | runs the 430 checks of the row on a machine with several accounts |
+| `bash statusline/tests/test-statusline-fleet.sh` | runs the 430 checks of the row with its optional helper script |
 | `bash statusline/samples.sh` | prints a gallery of the status line's looks (`SAMPLES` picks sections) |
 | `python3 plugins/mize-coworker/scripts/make-frames.py --sheet <dir>` | redraws the frames and writes contact sheets to `<dir>` (needs Pillow) |
 | `scripts/vendor-shared.sh` | copies `shared/statusline-bus.ts` into the plugin; with `--check`, fails on drift |
